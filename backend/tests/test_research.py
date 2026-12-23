@@ -184,3 +184,10 @@ def test_promo_scan_keeps_good_phrases_when_one_fails(client, monkeypatch):
     r = client.post(f"{API}/scan", json={"phrases": ["free shipping", "bad phrase"]}).json()
     assert r["data"]["saved"] == 1 and r["data"]["errors"] == ["bad phrase: Apify 402"]
     assert client.post(f"{API}/scan", json={"phrases": ["bad phrase"]}).status_code == 502
+
+
+def test_top_reels_have_rates_and_playbook_opens(client):
+    store.ingest("reels", [{**reel(1, 2_000_000), "likesCount": 40_000, "commentsCount": 1000}, reel(2, 999_999)], "csv")
+    top, = client.get(f"{API}/products").json()["data"]["top_reels"]
+    assert (top["like_pct"], top["comments_per_1k"]) == (2.0, 0.5)
+    assert "10 hook" in client.get("/playbook").text

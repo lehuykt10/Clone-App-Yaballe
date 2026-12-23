@@ -128,6 +128,16 @@ def loose_reels(limit: int = 100) -> List[Dict[str, Any]]:
             "ORDER BY COALESCE(posted_at, '') >= ? DESC, plays DESC LIMIT ?", (since, limit))]
 
 
+def top_reels(min_plays: int = 1_000_000) -> List[Dict[str, Any]]:
+    """Hits worth studying, with like and comment rates."""
+    with connect() as db:
+        rows = db.execute("SELECT r.*, p.name AS product FROM reels r LEFT JOIN products p ON p.id=r.product_id "
+                          "WHERE r.plays>=? ORDER BY r.plays DESC LIMIT 100", (min_plays,)).fetchall()
+    return [{**dict(r), "like_pct": None if r["likes"] is None else round(r["likes"] / r["plays"] * 100, 2),
+             "comments_per_1k": None if r["comments"] is None else round(r["comments"] / r["plays"] * 1000, 2)}
+            for r in rows]
+
+
 def loose_ads() -> List[Dict[str, Any]]:
     """Unlinked ads, one row per landing page."""
     groups: Dict[str, Dict[str, Any]] = {}

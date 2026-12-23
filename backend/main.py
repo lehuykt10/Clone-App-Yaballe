@@ -33,3 +33,8 @@ async def invalid(_: Request, exc: RequestValidationError) -> JSONResponse:
 @app.get("/")
 async def home() -> FileResponse:
     return FileResponse(ROOT / "static" / "research.html")
+
+
+@app.get("/playbook")
+async def playbook() -> FileResponse:
+    return FileResponse(ROOT / "static" / "playbook.html")

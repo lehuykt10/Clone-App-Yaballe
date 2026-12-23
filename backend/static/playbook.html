@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10 hook triệu view</title>
+<meta name="claude:search" content="Bộ 10 hook và kịch bản Reels ngắn, rút ra từ các video sản phẩm trên 1 triệu view trên Instagram. Người xem nhập tên sản phẩm, đổi nhóm khách và từ khoá bình luận, rồi copy từng kịch bản theo mốc giây. Nền vàng đen kiểu bảng quay phim. Còn gọi là hook library, viral script playbook.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#151515,#f3f1ea);--mute:light-dark(#5a5a5a,#b4b0a4);--line:light-dark(#dcdad2,#3a3934);--field:light-dark(#ffd400,#f2c800);--soft:light-dark(#f6f4ec,#20201d);--red:light-dark(#c81e1e,#ff7b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:16px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1,h2,h3{line-height:1.08;margin:0;font-stretch:115%;font-weight:800}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:16px}
+p{margin:8px 0;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+#top{background:var(--field);color:#151515}
+#top .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 38%;gap:12px;align-items:center;padding:4px 0;font-size:15px}
+.bar a{text-decoration:none}.bar a:hover{text-decoration:underline}
+.bar span{display:flex;align-items:center;gap:8px;font-weight:700;font-variant-numeric:tabular-nums}.bar i{height:16px;background:#151515;flex:none}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+label{font-size:14px;font-weight:600}input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--mute);border-radius:0}
+button{min-height:44px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;color:var(--bg);background:var(--ink);border:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+article{border-top:4px solid var(--ink);padding:24px 0 48px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start}
+.hook{background:#151515;color:#fff;font-weight:800;font-size:clamp(20px,2.6vw,28px);line-height:1.2;padding:18px 20px;margin:16px 0}
+.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,44px)}
+.film{display:flex;gap:3px;margin:4px 0 12px}.film b{background:var(--field);color:#151515;font-size:13px;padding:6px 4px;text-align:center;overflow:hidden;white-space:nowrap}
+.shot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.shot>b{font-variant-numeric:tabular-nums}.shot q{quotes:none;font-weight:700}.shot small{display:block;font-size:14px;color:var(--mute)}
+.note{color:var(--red)}ul{padding-left:20px;margin:6px 0}li{margin:4px 0}small,.m{color:var(--mute);font-size:14px}
+#rules{background:var(--soft)}#rules .in>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px 40px;margin-top:20px}
+@media(max-width:760px){#top .in,.two,form{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<section class="band" id="top"><div class="in"><div><h1>10 hook triệu view</h1>
+<p>Rút ra từ 12 video sản phẩm trên 1 triệu view, xem từng khung hình. Video về <b>chó trên ô tô</b> kéo nhiều bình luận nhất, nên thử hook 10 trước.</p>
+<p>View cao chưa chắc bán được: video chăn choàng 12,7 triệu view chỉ có 0,02 bình luận trên 1.000 view.</p></div>
+<div><h3>Bình luận trên 1.000 lượt xem</h3><div id="chart"></div></div></div></section>
+<section class="band"><div class="in"><h2>Đổi cho sản phẩm của bạn</h2>
+<p>Để trống thì mỗi kịch bản dùng ví dụ có sẵn. Khi điền, chữ trên màn hình và caption tự đổi; cảnh quay thì bạn chỉnh lại hành động cho hợp.</p>
+<form id="f"><label>Sản phẩm (tiếng Anh)<input id="p" placeholder="cat litter mat"></label><label>Nhóm khách (số ít)<input id="w" placeholder="cat mom"></label><label>Từ khoá bình luận<input id="k" placeholder="MAT" maxlength="16"></label></form></div></section>
+<section class="band" style="padding-top:0"><div class="in" id="list"></div></section>
+<section class="band" id="rules"><div class="in"><h2>Điểm chung của các video này</h2><div>
+<div><h3>Vào việc ngay giây đầu</h3><p>Không giới thiệu, không logo. Khung đầu đã là sản phẩm, vấn đề hoặc kết quả đang chuyển động.</p></div>
+<div><h3>Ngắn</h3><p>13 trong 14 video đã xem dài dưới 20 giây. Với hàng cầm tay, 7–10 giây là đủ.</p></div>
+<div><h3>Một dòng chữ, giữ gần suốt video</h3><p>Phần lớn dùng một câu 4–12 từ, đặt ở nửa trên hoặc giữa khung, không phụ đề dày.</p></div>
+<div><h3>Hầu như không thuyết minh</h3><p>Chỉ 2 trong 14 video có lời giới thiệu sản phẩm. Còn lại là nhạc hoặc âm thanh thật.</p></div>
+<div><h3>Kêu gọi bằng một từ</h3><p>10 trong 14 caption dùng mẫu “Comment TỪ KHOÁ” để gửi link.</p></div>
+<div><h3>Trước khi đăng</h3><p>Quay công dụng thật bằng hàng mẫu, phần câu chuyện mới dùng AI. Bật nhãn AI info. Đăng 7–8 giờ sáng giờ Việt Nam cho khách Mỹ.</p></div></div>
+<p class="m">Lý do hiệu quả là nhận định của tôi, không phải số liệu của Instagram. Số view lấy ngày 23/12/2026. Hai video khác (bình dầu, sạc rút dây) bị bỏ vì hai nguồn báo view lệch nhau quá nhiều.</p></div></section>
+<script>
+{
+const I='https://www.instagram.com/p/';
+// c = comments per 1,000 views; shots: [from, to, action, on-screen text, sound]
+const D=[
+{n:'Đừng cho người này xem',h:'DO NOT show this to a {w} 😱',p:'wearable blanket hoodie',w:'mom who’s always cold',k:'COZY',
+ s:[['Dc-ZX1zuzb1','18,4 triệu',.46,'Chân đá cuộn vải trên thảm hai lần, lần ba nó bung ra thành áo choàng.'],['DhN68U9Iqbk','1,1 triệu',.14,'Cùng câu hook, bán bóng golf troll điều khiển bằng điện thoại.']],
+ y:'Cấm đoán tạo tò mò và khiến người xem gửi cho đúng người trong câu. Sản phẩm bị giấu 4–5 giây nên phải xem tiếp.',
+ t:[[0,4,'Góc nhìn từ sofa: cuộn vải lạ nằm trên sàn gỗ. Chân đi tất đẩy nhẹ hai lần, cuộn vải lắc rồi đứng yên.','{h}','Tiếng tất cọ sàn, lò sưởi'],[4,6,'Đẩy lần ba, cuộn vải bung ra thành áo hoodie lông dày.','{h}','Tiếng “fwump”, tiếng cười'],[6,9,'Mặc vào, kéo mũ, rút hẳn hai chân vào trong áo.','',''],[9,12,'Chồng đi ngang nhìn, quay lại với một áo y hệt đang mặc trên người.','Comment {k} if you need one','Cười']],
+ c:'Comment “{k}” if you need one 🥰',a:['Hide this from your {w} 🙈','Your {w} will steal this'],x:'Không dùng nhân vật phim như video gốc. Tránh bản sưởi điện nếu chưa có chứng nhận.'},
+{n:'Vấn đề, so với, giải pháp',h:'The problem 🥴',p:'2-in-1 oil sprayer',w:'home cook',k:'OIL',
+ s:[['DfzsoMnCBn2','12,7 triệu',.02,'Chân đóng băng bị dội nước, chữ “The problem”, rồi “VS…”, rồi “The solution”.']],
+ y:'Ba cụm chữ tự kể xong câu chuyện, tắt tiếng vẫn hiểu. Vấn đề được phóng đại đến mức buồn cười.',
+ t:[[0,3,'Rót dầu từ chai lớn, tay trượt, chảo thành một hồ dầu. Miếng ức gà nổi lềnh bềnh.','The problem 🥴','Tiếng dầu ọc ọc'],[3,5,'Cả cuộn khăn giấy thả vào chảo để thấm.','VS…','Nhạc khựng lại'],[5,9,'Cận cảnh thật: bấm một cái, sương dầu phủ đều đáy chảo. Gạt nút, chuyển sang rót.','The solution 😌','Tiếng xịt, tiếng xèo'],[9,11,'Đặt gà vào, xèo. Nhún vai với máy quay.','Comment {k} for the link','Xèo']],
+ c:'Comment “{k}” and I’ll send you the link 🍳',a:['Me vs. the oil bottle, every night','Stop pouring. Start spraying.'],x:'Video gốc tỷ lệ thích và bình luận rất thấp (0,35% và 0,02‰), có thể nhờ chạy quảng cáo. Cảnh xịt phải là hàng thật.'},
+{n:'Vào thẳng trận đấu',h:'(không chữ) hoặc: Dad picked the wrong opponent',p:'wooden fencing puppets',w:'dad',k:'DUEL',
+ s:[['Cvdq4lVtSUx','10,4 triệu',.11,'Hai rối gỗ đầu bóng bay đâm nhau, quay một cú liền 19 giây, không chữ. Tỷ lệ thích 3,9%, cao nhất nhóm.']],
+ y:'Có đối đầu, có hồi hộp chờ bóng nổ, và ai cũng hiểu mà không cần ngôn ngữ.',
+ t:[[0,2,'Cận cảnh hai rối gỗ lao vào nhau ngay khung đầu, kiếm sượt bóng.','Dad picked the wrong opponent','“Ready, set, go!”'],[2,8,'Lùi ra: bố nghiêm túc hết mức, con gái 7 tuổi bình thản dùng một tay. Suýt nổ hai lần.','','Tiếng gỗ lách cách'],[8,10,'Con gái đâm trúng. Bóng nổ, bố giật mình ngã khỏi ghế.','','BỐP, cả nhà hét'],[10,14,'Bố im lặng thổi quả bóng mới. Bà nội xắn tay áo ngồi vào.','Rematch. Comment {k}','Cười']],
+ c:'He asked for a rematch 6 times 😂 Comment “{k}” if you want one',a:['Loser does the dishes','Family game night got serious'],x:'Que nhọn và bóng vỡ không dành cho trẻ nhỏ. Hỏi nhà cung cấp chứng nhận đồ chơi trước khi bán.'},
+{n:'Thiên tài hay điên rồ',h:'I don’t know if this is genius or insane',p:'silent basketball',w:'mom of boys',k:'BALL',
+ s:[['DV4AgC6zWhF','5,7 triệu',.43,'Mở bằng cú ném bóng trong phòng khách, rồi mới kể lắp rổ thế nào. Có giọng kể.']],
+ y:'Kết quả khó tin đi trước, câu kể sau. Người xem phải chọn phe nên dễ bình luận.',
+ t:[[0,2,'Con trai ném bóng rổ thật mạnh ngay cạnh kệ ly trong phòng khách.','genius or insane?','Giọng mẹ: “Is this genius or insane?”'],[2,5,'Bố gắn rổ lên khung cửa, mẹ khoanh tay nhìn.','','“He put a hoop inside.”'],[5,9,'Cận cảnh thật: đập bóng trên sàn gỗ gần như không tiếng. Em bé vẫn ngủ trên sofa.','the baby is still asleep','“Listen. Nothing.”'],[9,13,'Mẹ lén ném một quả khi không ai nhìn. Vào. Ăn mừng câm lặng.','Comment {k}','“Okay. It’s genius.”']],
+ c:'Genius or insane? 🏀 Comment “{k}” for the link',a:['My husband had the worst idea ever','I said no. He did it anyway.'],x:'Bóng êm hơn, không im tuyệt đối. Quay tiếng thật và đừng hứa “100% silent”.'},
+{n:'Thấy và đồng ý ngay',h:'Saw this {p} and immediately said YES',p:'miniature museum frame',w:'daughter',k:'MUSEUM',
+ s:[['DUmN1vrEvMN','4 triệu',.60,'Kết quả trước, 7 giây lắp đặt cắt theo nhịp, rồi con chơi. Một câu chữ giữ suốt 9 giây.']],
+ y:'Mượn độ viral của món đang nổi. Dễ làm, và tỷ lệ bình luận cao thứ ba trong nhóm.',
+ t:[[0,2,'Khung bảo tàng tí hon hoàn chỉnh, đèn sáng, ảnh gia đình treo trên “tường”.','{h}','Vào nhạc đúng nhịp'],[2,6,'Cắt nhanh 5 cảnh: in ảnh nhỏ, nhíp gắp, dán, đặt người tí hon, bật đèn.','{h}','Mỗi cảnh một nhịp'],[6,10,'Mẹ mở quà, cúi sát nhìn, tìm thấy ảnh cũ của mình và đưa tay che miệng.','{h}','Tiếng “oh…” thật nhỏ']],
+ c:'She found the photo from 1994 🥹 Comment “{k}” for the link',a:['The gift that made my {w} cry','I made my family a tiny museum'],x:'Hàng cần ảnh riêng của khách, kiểm tra khả năng giao trước khi quảng bá.'},
+{n:'Trông vậy mà không phải vậy',h:'POV: every {w} needs this 🤫',p:'travel jewelry case',w:'girl who travels',k:'LOVE',
+ s:[['DaoJ_86yRaZ','5,1 triệu',.22,'Hộp cá mòi trên bãi biển, mở ra là hộp đựng trang sức. Tỷ lệ thích 2,4%.']],
+ y:'Có cú lật: não đoán một đằng, tay mở ra một nẻo. Gọi thẳng tên người mua ngay câu đầu.',
+ t:[[0,2,'Khay an ninh sân bay, giữa giày và laptop là một món nhỏ xíu trông như hộp kẹo.','{h}','Tiếng khay trượt'],[2,5,'Mở ra: nhẫn, dây chuyền, bông tai nằm gọn, không rối.','{h}','Tiếng “click”'],[5,9,'So sánh: cô bạn bên cạnh gỡ một búi dây chuyền rối, nhìn sang đầy ghen tị.','{h}','Thở dài'],[9,11,'Đóng nắp, thả vào túi, đi thẳng.','Comment {k} if you want one','Click']],
+ c:'Comment {k} for the link 💕',a:['Not what you think it is','Guess what’s inside'],x:'Hộp cá mòi là thiết kế riêng của họ. Dùng đúng mẫu bạn bán.'},
+{n:'Cận cảnh thoả mãn, không lời',h:'(tên sản phẩm chữ nhỏ) {p}',p:'lifting earring backs',w:'woman with heavy earrings',k:'LIFT',
+ s:[['DSI3twHkjdW','7,4–12,8 triệu',.35,'8 giây, 8 lần cắt. Bàn tay nhét ngày càng nhiều trang sức vào hộp bé xíu.']],
+ y:'Mỗi giây thêm một chi tiết mới, video ngắn nên dễ được xem lại.',
+ t:[[0,1,'Cận dái tai: khuyên nặng trĩu xuống.','{p}','Âm thanh thật, không nhạc'],[1,3,'Hai ngón tay lắp chốt mới.','','Click'],[3,5,'Khuyên bật thẳng dậy. Giữ hình nửa giây.','',''],[5,8,'Bên trái chốt cũ, bên phải chốt mới. Lắc đầu: một bên rũ, một bên đứng yên.','before / after','Tiếng khuyên khẽ chạm']],
+ c:'Comment “{k}” to get the link ✨',a:['Your earrings aren’t too heavy','Watch the left ear'],x:'Trước và sau phải cùng đôi khuyên, cùng góc máy, là hàng thật.'},
+{n:'Bày bừa rồi biến mất',h:'CAT LITTER SOLUTION',p:'cat litter mat',w:'cat mom',k:'MAT',
+ s:[['DMI5aWbMAsV','8,4 triệu',.007,'Đổ cả cốc cát lên thảm cạnh mèo con, lắc nhẹ, cát biến mất. 7 giây.']],
+ y:'Vấn đề và phép màu nằm trong 2 giây đầu. Mèo con giữ mắt người xem.',
+ t:[[0,2,'Đổ nguyên cốc cát lên thảm, mèo nhìn chủ như nhìn người mất trí.','{h}','Tiếng cát rào'],[2,3,'Gõ thảm hai cái, cát lọt hết xuống lớp dưới.','{h}','Cộc cộc, im'],[3,6,'Mèo bước qua, giơ chân sạch trơn lên kiểm tra.','{h}','Meo'],[6,9,'Mở mép thảm, đổ cát trở lại khay. Mèo gạt đổ cốc cát lần nữa.','Comment {k} 🐾','Cười']],
+ c:'He’s testing it again 🙄 Comment “{k}” for the link',a:['My cat did this on purpose','Where did it go??'],x:'Video gốc rất ít bình luận mua. Phải thêm lời kêu gọi rõ ràng.'},
+{n:'Troll có chủ đích',h:'POV you want to annoy your {w}',p:'multi-layer prank gift box',w:'brother',k:'BOX',
+ s:[['DfdGradyKuf','2,7 triệu',.09,'Hộp trong hộp trong hộp, 30 giây, chữ “POV you want to annoy someone this Christmas!”.']],
+ y:'Người xem muốn biết bao giờ mới hết, và ai cũng có một người để troll.',
+ t:[[0,2,'Em gái đặt hộp quà sinh nhật trước mặt anh trai, cười quá ngọt.','{h}','“Happy birthday!”'],[2,7,'Mở, lại một hộp. Cắt nhanh, hộp nhỏ dần, mặt anh tối dần.','layer 2… layer 4… layer 7','Tiếng vặn, nhạc nhanh dần'],[7,11,'Lớp cuối: mảnh giấy “check the first box”. Hộp đầu đã nằm trong thùng rác ngoài sân.','{h}','Cả nhà cười'],[11,14,'Anh lục thùng rác trong đồ ngủ. Tìm thấy tờ tiền.','Comment {k} 😈','Hét']],
+ c:'He’s still not talking to me 😂 Comment “{k}”',a:['The worst way to give someone $20','He thought it was a PS5'],x:'Giáng sinh đã qua: dùng góc sinh nhật, tốt nghiệp hoặc quà tiền mặt.'},
+{n:'Biến hình ngay trong xe',h:'He used to hate car rides 🥺',p:'dog back seat extender',w:'dog mom',k:'DOG',
+ s:[['DZh6dqiR-to','13,5 triệu',.99,'Máy đặt trong xe quay ra, lắp lồng vải từng bước, chó con vào ngồi, rồi xách ra ngoài.'],['DbybejGEUH0','2,4 triệu',1.02,'Hai tay trải tấm nối ghế ngay khung đầu, thêm thảm, chữ duy nhất về tải trọng.']],
+ y:'Vấn đề quen thuộc của người nuôi chó, xem lắp là hiểu ngay. Tỷ lệ bình luận cao nhất nhóm.',
+ t:[[0,2,'Máy đặt ở ghế trước nhìn ra sau: chó to đứng chênh vênh, một chân tụt xuống khe để chân. Xe đang đỗ.','{h}','Tiếng rên nhỏ'],[2,6,'Hai tay trải tấm nối, móc dây tựa đầu, ấn mạnh kiểm tra. Cắt theo nhịp.','60 seconds later','Click, click'],[6,9,'Chó nhảy lên, xoay ba vòng, đổ phịch xuống, thở dài.','','Tiếng thở dài'],[9,12,'Mở cửa xe, về đến nhà rồi. Chó nhất định không chịu xuống.','Comment {k} for the link','“Buddy… we’re home.”']],
+ c:'Now he won’t get out 😂 Comment “{k}” and I’ll send you the link',a:['We’ve been home for 20 minutes','POV: your dog gets first class'],x:'Không nói “an toàn khi tai nạn”. Chỉ ghi tải trọng nếu nhà cung cấp chứng minh được.'}];
+const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>String(n).replace('.',',');
+const own=()=>({p:$('p').value.trim(),w:$('w').value.trim(),k:$('k').value.trim().toUpperCase()});
+const fill=(d,s,o)=>s.replace('{h}',d.h).replace(/\{([pwk])\}/g,(_,x)=>o[x]||d[x]);
+const text=(d,i,o)=>{const F=s=>fill(d,s,o);return`HOOK ${i+1}: ${F(d.h)}\nSản phẩm: ${o.p||d.p}\n\n`+d.t.map(s=>`${s[0]}–${s[1]}s: ${s[2]}${s[3]?`\n  Chữ: ${F(s[3])}`:''}${s[4]?`\n  Âm thanh: ${s[4]}`:''}`).join('\n')+`\n\nCaption: ${F(d.c)}\nGhim: INFO IN PROFILE\nHook thay thế: ${d.a.map(F).join(' | ')}\nLưu ý: ${d.x}`};
+const draw=()=>{const o=own();$('list').innerHTML=D.map((d,i)=>{const F=s=>E(fill(d,s,o)),L=d.t.at(-1)[1];return`<article id="hook-${i+1}"><div class="head"><div><h2>${i+1}. ${E(d.n)}</h2><p class="m">Ví dụ cho ${E(d.p)}, ${L} giây${o.p&&o.p!=d.p?`. Cảnh dưới đây cần đổi hành động cho ${E(o.p)}`:''}</p></div><button data-i="${i}">Copy kịch bản</button></div>
+<div class="hook">${F(d.h)}</div><div class="two"><div><h3>Học từ</h3><ul>${d.s.map(s=>`<li><a href="${I+s[0]}/" target="_blank" rel="noopener">${s[1]} view</a>: ${E(s[3])}</li>`).join('')}</ul><h3>Vì sao có thể hiệu quả</h3><p>${E(d.y)}</p><h3>Hook thay thế</h3><ul>${d.a.map(a=>`<li>${F(a)}</li>`).join('')}</ul><h3>Lưu ý</h3><p class="note">${E(d.x)}</p></div>
+<div><div class="film" aria-hidden="true">${d.t.map(s=>`<b style="flex:${s[1]-s[0]}">${s[1]-s[0]}s</b>`).join('')}</div>${d.t.map(s=>`<div class="shot"><b>${s[0]}–${s[1]}s</b><div>${E(s[2])}${s[3]?`<br><q>${F(s[3])}</q>`:''}${s[4]?`<small>Âm thanh: ${E(s[4])}</small>`:''}</div></div>`).join('')}<p><b>Caption:</b> ${F(d.c)}</p></div></div></article>`}).join('')};
+const B=D.flatMap((d,i)=>d.s.map(s=>[i,d,s])).sort((a,b)=>b[2][2]-a[2][2]);
+$('chart').innerHTML=B.map(([i,d,s])=>`<div class="bar"><a href="#hook-${i+1}">${i+1}. ${E(d.n)} (${s[1]})</a><span><i style="width:${Math.max(s[2]/1.02*70,1)}%"></i>${num(s[2])}</span></div>`).join('');
+const start=s=>{const q=new URLSearchParams(location.search);$('p').value=s?.p||q.get('product')||'';$('w').value=s?.w||'';$('k').value=s?.k||'';draw()};
+$('f').onsubmit=e=>e.preventDefault();$('f').oninput=()=>{draw();window.claude?.hot?.snapshot?.(own)};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;let ok=true;try{await navigator.clipboard.writeText(text(D[i],i,own()))}catch{ok=false}b.textContent=ok?'Đã copy':'Trình duyệt chặn copy';setTimeout(()=>b.textContent='Copy kịch bản',1800)};
+start();window.claude?.hot?.ready?.(s=>s&&start(s));
+}
+</script></body></html>

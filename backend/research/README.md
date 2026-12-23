@@ -31,6 +31,9 @@ Sau khi quét: mở sản phẩm, sửa **Từ khoá tiếng Anh** thành cách 
 
 Trọng số điểm là giả định ban đầu; chỉnh lại khi có số liệu bán thật.
 
+## Kịch bản
+Mở http://localhost:8000/playbook, hoặc bấm "Viết kịch bản cho sản phẩm này" trong từng sản phẩm. Mục "Video triệu view để học" liệt kê reels trên 1 triệu view kèm tỷ lệ thích và bình luận.
+
 ## Giới hạn
 - Instagram không cho biết người xem ở nước nào. Bộ lọc Mỹ chỉ chắc chắn với quảng cáo.
 - Ghép video với sản phẩm dựa vào caption, nên có thể sót hoặc nhầm. "Còn trống" cần xem lại bằng mắt trên TikTok và Facebook.

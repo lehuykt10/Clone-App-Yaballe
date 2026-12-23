@@ -67,7 +67,7 @@ async def status() -> Dict[str, Any]:
 @router.get("/products")
 async def products() -> Dict[str, Any]:
     return ok({"products": store.list_products(), "loose_reels": store.loose_reels(),
-               "loose_ads": store.loose_ads()})
+               "loose_ads": store.loose_ads(), "top_reels": store.top_reels()})
 
 
 @router.post("/import")
