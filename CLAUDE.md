@@ -7,45 +7,48 @@ Full specs, skills, and patterns are in `SKILL.md`. Read it before doing anythin
 ## Quick Start Commands
 
 ```bash
-# Install dependencies
-cd frontend && npm install
-cd backend && pip install -r requirements.txt
+./scripts/dev.sh                    # API :8000 + worker + web :3000 (creates backend/.env, SQLite, demo mode)
 
-# Run dev
-cd frontend && npm run dev          # http://localhost:3000
-cd backend && uvicorn main:app --reload  # http://localhost:8000
-
-# Database
-supabase db push                    # Apply migrations
-supabase db reset                   # Reset to clean state
-
-# Jobs
-redis-server &                      # Start Redis
-python -m jobs.worker               # Start job worker
+cd backend && .venv/bin/pytest      # backend tests (fake eBay/AliExpress at HTTP level)
+cd frontend && npm run typecheck && npm run build
 ```
 
 ## Environment Setup
-Copy `.env.example` to `.env.local` (frontend) and `.env` (backend).
-See SKILL.md → "Required Environment Variables" for all keys needed.
+`backend/.env.example` lists every backend key; `frontend/.env.example` holds only BACKEND_URL.
+
+## Where the build differs from SKILL.md
+- AliExpress -> eBay only so far. No Amazon code.
+- No Redis/BullMQ (BullMQ is Node only): `python -m jobs.worker` polls the database. Run exactly one.
+- Auth is an httpOnly JWT cookie set by FastAPI; the browser reaches the API through the Next.js `/api` rewrite.
+- Prices: `services/pricing.py` solves for eBay fees. The 2.9% + $0.30 payment fee in SKILL.md no longer exists.
+- No stealth browser bot: accounts without API access use the CSV export for Seller Hub.
+- Tables are created on startup (`create_all`); add migrations before changing a schema that holds real data.
+
+## Rules that protect money (keep the tests for them)
+- The DB holds what eBay shows; change it only after eBay accepts the update.
+- Placing an AliExpress order is never retried; an unclear result becomes status `check`.
+- Unknown freight is an error, never free shipping. A >50% source price drop is not followed.
 
 ## Current Build Status
-Update this section as features are completed:
 
-### ✅ Done
-- (nothing yet — starting fresh)
-
-### 🚧 In Progress
-- Phase 1: Auth + Dashboard + eBay Connection
+### ✅ Done (tested against fakes only, not yet with live eBay/AliExpress credentials)
+- Auth, eBay + AliExpress OAuth, multi-account, demo mode
+- Import (bulk), AI/rule title, VeRO scan, pricing, variations, publish, CSV export
+- Monitor + repricer, alerts (in-app + Telegram)
+- Orders: sync, place on AliExpress, tracking to eBay; dashboard
 
 ### 📋 Todo
-- All phases listed in SKILL.md
+- Verify with eBay Sandbox and a real AliExpress DS app
+- Deployment, migrations
+- Stripe plans/limits, admin, competitor repricer, Amazon source
 
 ## Key Files to Know
 - `SKILL.md` — Master spec, all skills, database schema, API reference
-- `backend/api/amazon/scraper.py` — Amazon data extraction
+- `backend/api/aliexpress/client.py` — AliExpress API client
 - `backend/api/ebay/client.py` — eBay API wrapper
 - `backend/jobs/monitor.py` — Inventory monitor job
-- `frontend/app/dashboard/` — Main dashboard
+- `backend/services/` — Pricing, listing, order logic
+- `frontend/app/(app)/` — All screens
 
 ## If You Get Stuck
 1. Check SKILL.md for the relevant skill/pattern
