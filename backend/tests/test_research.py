@@ -169,3 +169,16 @@ def test_funnel_ads_are_listed_named_and_remembered(client):
     store.ingest("ads", [ad(3)], "csv")
     p, = products(client)
     assert len(p["ads"]) == 3 and p["ad_days"] == 63
+
+
+def test_promo_scan_keeps_good_phrases_when_one_fails(client, monkeypatch):
+    async def fake(_c, _actor, body):
+        url = body["startUrls"][0]["url"]
+        assert "keyword_exact_phrase" in url and body["onlyAdsOlderThan"] == "14 days"
+        if "bad" in url:
+            raise sources.SourceError("Apify 402")
+        return [{"adArchiveID": "1234567890", "pageName": "P", "linkUrl": "https://s.com/products/dog-seat-dock"}]
+    monkeypatch.setattr(sources, "_run_actor", fake)
+    r = client.post(f"{API}/scan", json={"phrases": ["free shipping", "bad phrase"]}).json()
+    assert r["data"]["saved"] == 1 and r["data"]["errors"] == ["bad phrase: Apify 402"]
+    assert client.post(f"{API}/scan", json={"phrases": ["bad phrase"]}).status_code == 502

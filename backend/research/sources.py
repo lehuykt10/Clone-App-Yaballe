@@ -1,8 +1,9 @@
 """Live data sources. Meta's official ads_archive API is not used on purpose: outside the
 EU/UK it only returns political and social-issue ads, so US product ads are missing."""
 
+import asyncio
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Tuple
 from urllib.parse import urlencode
 
 import httpx
@@ -25,10 +26,11 @@ def _key(name: str) -> str:
     return value
 
 
-def ad_library_url(query: str) -> str:
+def ad_library_url(query: str, exact: bool = False) -> str:
     return "https://www.facebook.com/ads/library/?" + urlencode({
         "active_status": "active", "ad_type": "all", "country": "US", "q": query,
-        "search_type": "keyword_unordered", "media_type": "video"})
+        "search_type": "keyword_exact_phrase" if exact else "keyword_unordered", "media_type": "video",
+        "content_languages[0]": "en"})
 
 
 async def _call(client: httpx.AsyncClient, method: str, url: str, who: str, **kw: Any) -> Any:
@@ -70,6 +72,36 @@ async def _run_actor(client: httpx.AsyncClient, actor: str, body: Dict[str, Any]
 async def apify_ads(client: httpx.AsyncClient, query: str, limit: int) -> List[Dict[str, Any]]:
     return await _run_actor(client, os.getenv("APIFY_ADS_ACTOR") or "apify~facebook-ads-scraper", {
         "startUrls": [{"url": ad_library_url(query)}], "resultsLimit": limit, "activeStatus": "active"})
+
+
+async def promo_ads(client: httpx.AsyncClient, phrases: List[str],
+                    limit: int) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Scan sale phrases for English US video ads that started 14+ days ago, most-shown first.
+
+    One failed phrase must not lose the others, which are already paid for.
+    """
+    actor = os.getenv("APIFY_ADS_ACTOR") or "apify~facebook-ads-scraper"
+    slots = asyncio.Semaphore(3)  # with 6 parallel runs Apify refused one with 402
+
+    async def one(phrase: str) -> List[Dict[str, Any]]:
+        async with slots:
+            return await _run_actor(client, actor, {
+                "startUrls": [{"url": ad_library_url(phrase, exact=True)}], "resultsLimit": limit,
+                "activeStatus": "active", "sorting": "total_impressions", "onlyAdsOlderThan": "14 days"})
+
+    results = await asyncio.gather(*(one(p) for p in phrases), return_exceptions=True)
+    rows: List[Dict[str, Any]] = []
+    errors: List[str] = []
+    for phrase, result in zip(phrases, results):
+        if isinstance(result, SourceError):
+            errors.append(f"{phrase}: {result}")
+        elif isinstance(result, BaseException):
+            raise result
+        else:
+            rows.extend(result)
+    if errors and not rows:
+        raise SourceError(errors[0])
+    return rows, errors
 
 
 async def apify_reels(client: httpx.AsyncClient, query: str, limit: int) -> List[Dict[str, Any]]:

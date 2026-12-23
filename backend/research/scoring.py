@@ -20,7 +20,7 @@ PAYMENT_FEE = 0.03
 RISKS = {
     "Pin / đồ điện, cần chứng nhận an toàn": r"batter(y|ies)|rechargeable|electric|heated|heating|\busb\b|cordless",
     "Y tế / cam kết sức khoẻ": r"pain|relief|medical|therapy|posture|\bcure|arthritis|anxiety|slimming|weight loss",
-    "Chất lỏng, thực phẩm, hoá chất": r"serum|cream|supplement|vitamin|gumm(y|ies)|\boil\b|shampoo|cleaner spray|treats?\b",
+    "Chất lỏng, thực phẩm, hoá chất": r"serum|cream|supplement|vitamin|gumm(y|ies)|\boil\b|shampoo|cleaner spray|treats?\b|\bgum\b|sea moss|\btea\b|mascara|foundation|mouthwash",
     "Đồ trẻ em rủi ro cao": r"baby (pillow|lounger|nest|walker)|sleep positioner|teether|teething|infant|crib|magnetic balls?",
     "Có thể vi phạm thương hiệu": r"disney|marvel|pokemon|nike|adidas|stanley|lego|barbie|hello kitty|bluey|minecraft|labubu",
 }

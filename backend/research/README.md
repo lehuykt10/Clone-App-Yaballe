@@ -7,6 +7,10 @@ Muốn tìm tự động: copy `.env.example` thành `backend/.env`, điền `TR
 Không có key vẫn dùng được bằng cách nhập CSV hoặc thêm tay.
 Thử với dữ liệu giả: `python backend/samples/make_samples.py` rồi nhập hai file trong `backend/samples/`.
 
+## Quét khuyến mãi
+Mục "Quét quảng cáo khuyến mãi ở Mỹ" tìm các cụm như `50% off free shipping`. Cụm khuyến mãi cho ra người đang bán, không cho biết sản phẩm có viral không.
+Sau khi quét: mở sản phẩm, sửa **Từ khoá tiếng Anh** thành cách người Mỹ gọi (tên trên link thường là tên thương hiệu, ví dụ `doggo dock` nên đổi thành `dog back seat extender`), rồi bấm **Tìm reels**.
+
 ## Quy trình mỗi ngày (khoảng 1 giờ)
 1. **Reels trước.** Tìm reels theo nỗi đau (`pet hair`, `muddy paws`), không theo tên sản phẩm.
 2. Đặt tên cho video và quảng cáo ở các mục "chưa rõ sản phẩm".

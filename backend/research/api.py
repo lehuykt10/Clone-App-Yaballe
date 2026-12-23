@@ -2,7 +2,7 @@ import csv
 import io
 import os
 from datetime import timedelta
-from typing import Any, Dict, List, Literal, Optional
+from typing import Annotated, Any, Dict, List, Literal, Optional
 
 import httpx
 from fastapi import APIRouter, HTTPException, Response
@@ -31,6 +31,11 @@ class Search(BaseModel):
     source: Literal["trendtrack_ads", "apify_ads", "apify_reels"]
     query: str = Field(min_length=2, max_length=100)
     limit: int = Field(50, ge=1, le=200)
+
+
+class Scan(BaseModel):
+    phrases: List[Annotated[str, Field(min_length=3, max_length=100)]] = Field(min_length=1, max_length=8)
+    limit: int = Field(30, ge=5, le=50)
 
 
 class NewProduct(BaseModel):
@@ -94,6 +99,16 @@ async def search(body: Search) -> Dict[str, Any]:
     return ok(store.ingest("reels" if body.source == "apify_reels" else "ads", rows, body.source), body.source)
 
 
+@router.post("/scan")
+async def scan(body: Scan) -> Dict[str, Any]:
+    try:
+        async with httpx.AsyncClient(timeout=90) as client:
+            rows, errors = await sources.promo_ads(client, body.phrases, body.limit)
+    except sources.SourceError as e:
+        raise HTTPException(502, str(e)) from e
+    return ok({**store.ingest("ads", rows, "promo_scan"), "errors": errors}, "promo_scan")
+
+
 @router.post("/products")
 async def add_product(body: NewProduct) -> Dict[str, Any]:
     with store.connect() as db:
@@ -131,6 +146,17 @@ async def delete_product(pid: int) -> Dict[str, Any]:
         db.execute("DELETE FROM ads WHERE product_id=?", (pid,))
         db.execute("DELETE FROM products WHERE id=?", (pid,))
     return ok({"id": pid})
+
+
+@router.post("/products/{pid}/reels")
+async def find_reels(pid: int) -> Dict[str, Any]:
+    """Cheap first look at organic proof. It does not decide saturation."""
+    with store.connect() as db:
+        row = db.execute("SELECT keywords FROM products WHERE id=?", (pid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Không tìm thấy sản phẩm")
+    rows = await _fetch("apify_reels", row["keywords"], 15)
+    return ok(store.ingest("reels", rows, "apify_reels"), "apify_reels")
 
 
 @router.post("/products/{pid}/saturation")

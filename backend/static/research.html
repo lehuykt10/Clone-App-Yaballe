@@ -49,6 +49,14 @@ ul{margin:4px 0;padding-left:20px}
 <input type="file" name="file" accept=".csv,text/csv" required aria-label="File CSV" style="flex:1;min-width:0"><button class="main">Nhập</button></div>
 <p class="mute">Quảng cáo cần cột link trang bán (landing page) và tên page. Video cần cột link và view, nên có ngày đăng, tài khoản, caption.</p></form>
 </div>
+<form class="card" id="scan"><h2>Quét quảng cáo khuyến mãi ở Mỹ</h2>
+<p class="mute">Lấy quảng cáo video tiếng Anh đã bắt đầu từ 14 ngày trước, xếp theo lượt hiển thị. Mỗi dòng một cụm từ, tối đa 8.</p>
+<textarea name="phrases" rows="5" required aria-label="Cụm từ khuyến mãi" style="width:100%;margin:8px 0">50% off free shipping
+buy 1 get 1 free
+free shipping today only
+get yours 50% off
+selling out fast</textarea>
+<div class="row"><button class="main">Quét</button><span class="mute" id="cost"></span></div></form>
 <section class="card"><div class="row" id="tabs"></div><div class="scroll"><table><thead><tr><th>Sản phẩm</th><th>Kết luận</th><th class="n">Điểm</th><th class="n">View cao nhất<br>30 ngày</th><th class="n">Ads chạy<br>lâu nhất</th><th class="n">Số page<br>chạy ads</th><th>Độ bão hoà</th><th>Lý do / việc cần làm</th></tr></thead><tbody id="list"></tbody></table></div></section>
 <section class="card" id="looseads" hidden><h2>Quảng cáo chưa rõ sản phẩm</h2><p class="mute">Mở trang bán rồi đặt tên sản phẩm bằng tiếng Anh. Đặt trùng tên có sẵn sẽ gộp vào sản phẩm đó.</p><div class="scroll"><table><tbody id="looseadsbody"></tbody></table></div></section>
 <section class="card" id="loose" hidden><h2>Video nhiều view chưa rõ sản phẩm</h2><p class="mute">Video trong 30 ngày xếp trước. Mở video, xem đang bán gì rồi đặt tên. Đặt trùng tên có sẵn sẽ gộp.</p><div class="scroll"><table><tbody id="loosebody"></tbody></table></div></section>
@@ -98,7 +106,7 @@ function open(id){const p=data.products.find(x=>x.id==id);if(!p)return;
   ${f('price','Giá bán ($)','type="number" min="0.01" step="0.01"')}${f('landed_cost','Giá vốn tới tay khách ($)','type="number" min="0" step="0.01"')}${f('ship_days','Giao hàng (ngày)','type="number" min="0"')}
   <label>Nhà cung cấp có video thật<select name="supplier_video"><option value="">Chưa hỏi</option><option value="1" ${p.supplier_video===1?'selected':''}>Có</option><option value="0" ${p.supplier_video===0?'selected':''}>Không</option></select></label>${f('note','Ghi chú','type="text"')}</div>
   ${p.risks.length?`<p><label><input type="checkbox" name="risk_cleared" ${p.risk_cleared?'checked':''}> Tôi đã kiểm tra các rủi ro ở trên</label></p>`:''}
-  <div class="row" style="margin-top:14px"><button class="main">Lưu</button><button type="button" id="sat">Đếm đối thủ tự động (Apify)</button><button type="button" id="del">Xoá</button></div><p id="dmsg" role="alert" style="color:var(--no)"></p>
+  <div class="row" style="margin-top:14px"><button class="main">Lưu</button><button type="button" id="find">Tìm reels (khoảng $0.04)</button><button type="button" id="sat">Đếm đối thủ tự động (Apify)</button><button type="button" id="del">Xoá</button></div><p id="dmsg" role="alert" style="color:var(--no)"></p>
   <h3>Reels (${p.reels.length})</h3><ul>${p.reels.slice(0,10).map(r=>`<li>${link(r.url,num(r.plays)+' view, @'+r.account)} <span class="mute">${r.posted_at?r.posted_at.slice(0,10):'không rõ ngày'}${r.is_seller?', đang bán hàng':''}${r.buy_comments?`, ${r.buy_comments} bình luận hỏi mua`:''}</span></li>`).join('')||'<li class="mute">Chưa có</li>'}</ul>
   <h3>Quảng cáo (${p.ads.length})</h3><ul>${p.ads.slice(0,10).map(a=>`<li>${link(a.url||a.landing_url,a.page_name||'Quảng cáo')} <span class="mute">${a.days_running==null?'không rõ thời gian':'chạy '+a.days_running+' ngày'}${a.variants?`, ${a.variants} mẫu`:''}</span> ${a.landing_url?link(a.landing_url,'trang bán'):''}</li>`).join('')||'<li class="mute">Chưa có</li>'}</ul></form>`;
   const err=async fn=>{try{$('#dmsg').textContent='';await fn()}catch(e){$('#dmsg').textContent=e.message}};
@@ -107,6 +115,7 @@ function open(id){const p=data.products.find(x=>x.id==id);if(!p)return;
     b.supplier_video=d.supplier_video===''?null:d.supplier_video==='1';b.name=d.name;b.keywords=d.keywords;b.note=d.note;
     if(p.risks.length)b.risk_cleared='risk_cleared'in d;
     err(async()=>{await api('/products/'+id,'PATCH',b);await load();open(id)})};
+  $('#find').onclick=e=>{const t=e.target;t.disabled=true;$('#dmsg').textContent='';err(async()=>{const r=await api(`/products/${id}/reels`,'POST');await load();open(id);$('#dmsg').textContent=`Tìm được ${r.saved} reel, ${r.unlinked} chưa khớp tên sản phẩm (xem ở cuối trang).`}).finally(()=>t.disabled=false)};
   $('#sat').onclick=e=>{const t=e.target;t.disabled=true;t.textContent='Đang đếm, có thể mất vài phút…';err(async()=>{await api(`/products/${id}/saturation`,'POST');await load();open(id)}).finally(()=>{t.disabled=false;t.textContent='Đếm đối thủ tự động (Apify)'})};
   $('#del').onclick=()=>{if(confirm('Xoá sản phẩm này và quảng cáo của nó?'))err(async()=>{await api('/products/'+id,'DELETE');$('#dlg').close();await load()})};
   if(!$('#dlg').open)$('#dlg').showModal()}
@@ -116,6 +125,12 @@ document.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.d
   if(d.tab){tab=d.tab;draw()}else if(d.id)open(+d.id);else if(d.reel)create(d.reel);else if(d.ad)create(null,d.ad);else if('close'in d)$('#dlg').close();else if(t.id=='add')create()};
 $('#search').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));d.limit=+d.limit;
   busy(f.querySelector('.main'),'Đang tìm, có thể mất vài phút…',async()=>{const r=await api('/search','POST',d);await load();say(...(r.rows?summary(r):['Không có kết quả cho từ khoá này.']))})};
+const phrases=()=>$('#scan').phrases.value.split('\n').map(s=>s.trim()).filter(Boolean);
+const cost=()=>{$('#cost').textContent=`${phrases().length} cụm từ × 30 quảng cáo, khoảng $${(phrases().length*30*.0058).toFixed(2)}`};
+$('#scan').oninput=cost;cost();
+$('#scan').onsubmit=e=>{e.preventDefault();
+  busy(e.target.querySelector('.main'),'Đang quét, khoảng 1 phút…',async()=>{const r=await api('/scan','POST',{phrases:phrases(),limit:30});await load();
+    const[t,bad]=r.rows?summary(r):['Không có quảng cáo nào khớp.'];say(t+(r.errors.length?' Lỗi: '+r.errors.join('; '):''),bad||r.errors.length)})};
 $('#import').onsubmit=e=>{e.preventDefault();const f=e.target;
   busy(f.querySelector('.main'),'Đang nhập…',async()=>{const r=await api('/import','POST',{kind:f.kind.value,text:await f.file.files[0].text()});await load();say(...summary(r))})};
 api('/status').then(s=>{const m=[!s.apify&&'Apify',!s.trendtrack&&'Trendtrack'].filter(Boolean);
