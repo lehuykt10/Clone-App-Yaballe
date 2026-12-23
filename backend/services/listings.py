@@ -190,7 +190,8 @@ async def _push(listing: Listing, db: AsyncSession) -> str:
             "availability": {"shipToLocationAvailability": {"quantity": v.quantity}},
             "condition": "NEW",
             "product": {
-                "title": listing.title, "description": listing.description,
+                # In a variation listing the title belongs to the group only (eBay docs).
+                **({} if grouped else {"title": listing.title}), "description": listing.description,
                 "aspects": {**aspects, **own}, "imageUrls": images[:24],
             },
         })

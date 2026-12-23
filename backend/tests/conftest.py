@@ -34,6 +34,8 @@ class FakeWorld:
         self.logistics: list[dict] = []
         self.reject_skus: set[str] = set()
         self.public_key = ""
+        self.offer_error = False
+        self.existing_offers: list[dict] = []
 
     @staticmethod
     def sku(sku_id, color, price, stock, ship_from="CHINA"):
@@ -97,6 +99,10 @@ class FakeWorld:
         if path.endswith("get_item_aspects_for_category"):
             return reply({"aspects": [{"localizedAspectName": n, "aspectConstraint": {"aspectRequired": True}}
                                       for n in ("Brand", "Color")]})
+        if method == "POST" and path.endswith("/offer") and self.offer_error:
+            return reply({"errors": [{"errorId": 1, "message": "offer refused"}]}, 400)
+        if method == "GET" and path.endswith("/offer"):
+            return reply({"offers": self.existing_offers}) if self.existing_offers else reply(status=404)
         if method == "POST" and path.endswith("/offer"):
             return reply({"offerId": f"offer-{body['sku'][-1]}"}, 201)
         if path.endswith("publish_by_inventory_item_group") or path.endswith("/publish"):
@@ -147,7 +153,7 @@ def connect(c):
     account = c.get("/api/connections").json()["data"]["ebay_accounts"][0]
     r = c.put(f"/api/ebay/{account['id']}/config", json={
         "payment_policy_id": "p", "return_policy_id": "r", "fulfillment_policy_id": "f",
-        "city": "Shenzhen", "country": "CN"})
+        "city": "Shenzhen", "state": "Guangdong", "country": "CN"})
     assert r.status_code == 200, r.text
     return account["id"]
 

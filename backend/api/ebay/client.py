@@ -169,12 +169,15 @@ class EbayClient:
             try:
                 return (await self._call("POST", "/sell/inventory/v1/offer", json=body))["offerId"]
             except UpstreamError as exc:
-                if exc.code != "25002":  # offer entity already exists
-                    raise
-                data = await self._call("GET", "/sell/inventory/v1/offer",
-                                        params={"sku": body["sku"], "marketplace_id": self.marketplace})
+                # The SKU may already have an offer from an attempt whose answer was lost. eBay does not
+                # document an error code for that, so look it up and keep the original error otherwise.
+                try:
+                    data = await self._call("GET", "/sell/inventory/v1/offer",
+                                            params={"sku": body["sku"], "marketplace_id": self.marketplace})
+                except UpstreamError:
+                    data = {}
                 if not data.get("offers"):
-                    raise
+                    raise exc
                 offer_id = data["offers"][0]["offerId"]
         await self._call("PUT", f"/sell/inventory/v1/offer/{offer_id}", json=body)
         return offer_id

@@ -35,6 +35,7 @@ def test_import_and_publish_multi_variation(client, world):
     group = world.sent("PUT .*inventory_item_group")[0]
     assert group["variesBy"]["specifications"] == [{"name": "Color", "values": ["Red", "Blue"]}]
     assert len(group["variantSKUs"]) == 2
+    assert "title" not in world.sent("PUT .*inventory_item/")[0]["product"]
     offer = world.sent("POST .*/offer$")[0]
     assert offer["pricingSummary"]["price"] == {"value": "19.99", "currency": "USD"}
     assert offer["merchantLocationKey"].startswith("dp-")
@@ -242,3 +243,13 @@ def test_oauth_state_is_bound_to_user(client, world):
     client.post("/api/auth/register", json={"email": "victim@example.com", "password": "password123"})
     r = client.get("/api/ebay/callback", params={"code": "x", "state": state}, follow_redirects=False)
     assert "error=ebay" in r.headers["location"]
+
+
+def test_publish_recovers_an_existing_offer(client, world):
+    world.offer_error = True
+    lid, item = publish(client)
+    assert item["status"] == "error" and "offer refused" in item["error"]
+    world.existing_offers = [{"offerId": "old-1"}]
+    client.post("/api/listings/publish", json={"ids": [lid]})
+    assert client.get(f"/api/listings/{lid}").json()["data"]["status"] == "active"
+    assert world.sent("PUT .*/offer/old-1")

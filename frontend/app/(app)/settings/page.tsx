@@ -42,7 +42,7 @@ function AccountCard({ account, reload }: { account: EbayAccount; reload: () => 
             </Field>
           ))}
           <Field label="Thành phố gửi hàng"><input className="input" name="city" required defaultValue={account.config.city ?? "Shenzhen"} /></Field>
-          <Field label="Tỉnh/Bang"><input className="input" name="state" defaultValue={account.config.state ?? "Guangdong"} /></Field>
+          <Field label="Tỉnh/Bang"><input className="input" name="state" required defaultValue={account.config.state ?? "Guangdong"} /></Field>
           <Field label="Mã nước" hint="Phải đúng nơi gửi thật, ví dụ CN"><input className="input" name="country" pattern="[A-Z]{2}" maxLength={2} required defaultValue={account.config.country ?? "CN"} /></Field>
           <button className="btn btn-primary sm:col-span-3 sm:justify-self-start" disabled={busy}>Lưu</button>
         </form>

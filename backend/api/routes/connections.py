@@ -135,7 +135,7 @@ class AccountConfig(BaseModel):
     fulfillment_policy_id: str = Field(min_length=1, max_length=40)
     # Where items ship from; shown to buyers as the item location.
     city: str = Field(min_length=1, max_length=80)
-    state: str = Field(default="", max_length=80)
+    state: str = Field(min_length=1, max_length=80)  # eBay needs city + state for a warehouse
     country: str = Field(pattern=r"^[A-Z]{2}$")
 
 
@@ -145,11 +145,7 @@ async def save_config(account_id: str, body: AccountConfig, user: Me, db: Db):
     # A location's address cannot be edited freely on eBay, so each address gets its own key.
     place = f"{body.country}|{body.state}|{body.city}".lower()
     key = "dp-" + hashlib.sha256(place.encode()).hexdigest()[:12]
-    address = {"city": body.city, "country": body.country}
-    if body.state:
-        address["stateOrProvince"] = body.state
-    elif body.country == "CN":
-        address["stateOrProvince"] = body.city
+    address = {"city": body.city, "stateOrProvince": body.state, "country": body.country}
     await (await ebay.ebay_for(account)).create_location(key, address)
     account.config = {**body.model_dump(), "location_key": key}
     await db.commit()

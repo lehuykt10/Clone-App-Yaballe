@@ -38,7 +38,7 @@ cd frontend && npm run typecheck && npm run build
 - Orders: sync, place on AliExpress, tracking to eBay; dashboard
 
 ### 📋 Todo
-- Verify with eBay Sandbox and a real AliExpress DS app
+- eBay requests were checked against eBay's published OpenAPI files; still verify with eBay Sandbox and a real AliExpress DS app
 - Deployment, migrations
 - Stripe plans/limits, admin, competitor repricer, Amazon source
 
