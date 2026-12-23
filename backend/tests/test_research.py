@@ -58,6 +58,8 @@ def test_caption_matching():
     t = tokens("pet hair remover")
     assert caption_matches(t, "omg #pethairremover")
     assert not caption_matches(t, "my pet is cute")
+    assert not caption_matches(tokens("travel sling bag 2.0"), "comment BAG for the link #travel")
+    assert not caption_matches(tokens("mat"), "new yoga mat")
 
 
 def test_similar_landing_pages_become_one_product(client):

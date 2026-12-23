@@ -206,4 +206,7 @@ def caption_matches(product: Set[str], caption: str) -> bool:
     # Hashtags glue words together (#pethairremover), so look inside them.
     tags = " ".join(re.findall(r"#(\w+)", caption.lower()))
     hits = sum(1 for t in product if t in words or (len(t) > 2 and t in tags))
-    return hits == len(product) if len(product) <= 2 else hits / len(product) >= 0.6
+    if len(product) == 1:  # "mat" alone would match everything
+        return hits == 1 and len(next(iter(product))) >= 6
+    # Loose matching once credited a sling bag with a jewelry-bag reel, so short names need every word.
+    return hits == len(product) if len(product) <= 3 else hits / len(product) >= 0.75
