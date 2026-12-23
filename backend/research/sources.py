@@ -73,8 +73,9 @@ async def apify_ads(client: httpx.AsyncClient, query: str, limit: int) -> List[D
 
 
 async def apify_reels(client: httpx.AsyncClient, query: str, limit: int) -> List[Dict[str, Any]]:
+    # Apify itself warns that hashtag reels are unreliable, so always search by keyword.
     return await _run_actor(client, os.getenv("APIFY_REELS_ACTOR") or "apify~instagram-hashtag-scraper", {
-        "hashtags": [query], "resultsType": "reels", "resultsLimit": limit, "keywordSearch": " " in query})
+        "hashtags": [query], "resultsType": "reels", "resultsLimit": limit, "keywordSearch": True})
 
 
 async def trendtrack_ads(client: httpx.AsyncClient, query: str, limit: int) -> List[Dict[str, Any]]:
