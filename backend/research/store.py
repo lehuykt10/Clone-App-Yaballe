@@ -3,11 +3,11 @@
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Optional
 
-from .normalize import (caption_matches, normalize_ad, normalize_reel, product_handle, same_product, tokens)
+from .normalize import (caption_matches, landing_page, normalize_ad, normalize_reel, product_handle, same_product, tokens)
 from .scoring import evaluate
 
 SCHEMA = """
@@ -62,8 +62,15 @@ def create_product(db: sqlite3.Connection, name: str, url: Optional[str] = None)
 def link_unassigned(db: sqlite3.Connection) -> int:
     """Attach loose ads/reels to products. Ads may open a new product; reels never do."""
     known = [(p["id"], tokens(p["keywords"])) for p in db.execute("SELECT id, keywords FROM products ORDER BY id")]
+    # Funnels the user already named. A bare homepage may sell many things, so it is skipped.
+    funnels = {landing_page(a["landing_url"]): a["product_id"] for a in db.execute(
+        "SELECT landing_url, product_id FROM ads WHERE product_id IS NOT NULL AND landing_url IS NOT NULL")}
     created = 0
     for ad in db.execute("SELECT id, landing_url FROM ads WHERE product_id IS NULL").fetchall():
+        page = landing_page(ad["landing_url"])
+        if "/" in page and page in funnels:
+            db.execute("UPDATE ads SET product_id=? WHERE id=?", (funnels[page], ad["id"]))
+            continue
         name = product_handle(ad["landing_url"])
         if not name:
             continue
@@ -113,6 +120,30 @@ def list_products() -> List[Dict[str, Any]]:
 
 
 def loose_reels(limit: int = 100) -> List[Dict[str, Any]]:
+    """Recent reels first: old hits are ideas, not current proof."""
+    since = (utcnow() - timedelta(days=30)).isoformat()
     with connect() as db:
-        return [dict(r) for r in db.execute(
-            "SELECT * FROM reels WHERE product_id IS NULL ORDER BY plays DESC LIMIT ?", (limit,))]
+        return [{**dict(r), "recent": bool(r["posted_at"] and r["posted_at"] >= since)} for r in db.execute(
+            "SELECT * FROM reels WHERE product_id IS NULL "
+            "ORDER BY COALESCE(posted_at, '') >= ? DESC, plays DESC LIMIT ?", (since, limit))]
+
+
+def loose_ads() -> List[Dict[str, Any]]:
+    """Unlinked ads, one row per landing page."""
+    groups: Dict[str, Dict[str, Any]] = {}
+    with connect() as db:
+        for a in db.execute("SELECT * FROM ads WHERE product_id IS NULL ORDER BY days_running DESC"):
+            page = landing_page(a["landing_url"]) or a["id"]
+            g = groups.setdefault(page, {"page": page, "ad_id": a["id"], "page_name": a["page_name"], "count": 0,
+                                         "days_running": a["days_running"], "url": a["url"],
+                                         "landing_url": a["landing_url"], "text": a["title"] or a["body"]})
+            g["count"] += 1
+    return sorted(groups.values(), key=lambda g: -(g["days_running"] or 0))
+
+
+def assign_ad_group(db: sqlite3.Connection, pid: int, ad_id: str) -> None:
+    ads = db.execute("SELECT id, landing_url FROM ads WHERE product_id IS NULL").fetchall()
+    page = next((landing_page(a["landing_url"]) for a in ads if a["id"] == ad_id), "")
+    for a in ads:
+        if a["id"] == ad_id or (page and landing_page(a["landing_url"]) == page):
+            db.execute("UPDATE ads SET product_id=? WHERE id=?", (pid, a["id"]))

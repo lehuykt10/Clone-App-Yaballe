@@ -1,6 +1,7 @@
 import csv
 import io
 import os
+from datetime import timedelta
 from typing import Any, Dict, List, Literal, Optional
 
 import httpx
@@ -8,6 +9,9 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from . import sources, store
+from .scoring import SELLER_VIEWS
+
+MIN_RECENT_REELS = 10
 
 router = APIRouter(prefix="/api/research")
 
@@ -32,6 +36,7 @@ class Search(BaseModel):
 class NewProduct(BaseModel):
     name: str = Field(min_length=2, max_length=200)
     reel_id: Optional[str] = None
+    ad_id: Optional[str] = None
 
 
 class ProductPatch(BaseModel):
@@ -56,7 +61,8 @@ async def status() -> Dict[str, Any]:
 
 @router.get("/products")
 async def products() -> Dict[str, Any]:
-    return ok({"products": store.list_products(), "loose_reels": store.loose_reels()})
+    return ok({"products": store.list_products(), "loose_reels": store.loose_reels(),
+               "loose_ads": store.loose_ads()})
 
 
 @router.post("/import")
@@ -91,7 +97,11 @@ async def search(body: Search) -> Dict[str, Any]:
 @router.post("/products")
 async def add_product(body: NewProduct) -> Dict[str, Any]:
     with store.connect() as db:
-        pid = store.create_product(db, body.name.strip())
+        name = body.name.strip()
+        same = db.execute("SELECT id FROM products WHERE lower(name)=lower(?)", (name,)).fetchone()
+        pid = same["id"] if same else store.create_product(db, name)
+        if body.ad_id:
+            store.assign_ad_group(db, pid, body.ad_id)
         if body.reel_id:
             db.execute("UPDATE reels SET product_id=? WHERE id=?", (pid, body.reel_id))
         store.link_unassigned(db)
@@ -133,7 +143,15 @@ async def check_saturation(pid: int) -> Dict[str, Any]:
     result = store.ingest("reels", rows, "apify_reels")
     if not result["saved"]:
         raise HTTPException(502, "Instagram không trả về reel nào, chưa thể kết luận độ bão hoà")
+    since = (store.utcnow() - timedelta(days=30)).isoformat()
     with store.connect() as db:
+        recent = db.execute("SELECT account, plays, is_seller FROM reels WHERE product_id=? AND posted_at>=?",
+                            (pid, since)).fetchall()
+        sellers = {r["account"] for r in recent if r["is_seller"] and r["plays"] >= SELLER_VIEWS}
+        # Keyword search mostly returns old hits. Too few recent reels proves nothing.
+        if len(sellers) < 3 and len(recent) < MIN_RECENT_REELS:
+            raise HTTPException(409, f"Chỉ tìm được {len(recent)} reel trong 30 ngày, chưa đủ để kết luận còn trống. "
+                                     "Hãy xem TikTok/Instagram rồi nhập số tài khoản bằng tay.")
         db.execute("UPDATE products SET saturation_checked_at=?, seller_accounts=NULL WHERE id=?", (store.utcnow().isoformat(), pid))
     return ok(result, "apify_reels")
 

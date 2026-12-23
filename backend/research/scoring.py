@@ -48,6 +48,9 @@ def evaluate(product: Dict[str, Any], ads: List[Dict[str, Any]], reels: List[Dic
         missing.append("Chưa có reel nào trong 30 ngày")
     elif best < PROOF_VIEWS:
         missing.append("Chưa có reel đạt 1 triệu view trong 30 ngày")
+    old_best = max((r["plays"] for r in reels if r["posted_at"] and r["posted_at"] < since), default=0)
+    if old_best >= PROOF_VIEWS:
+        notes.append(f"Từng có reel {old_best:,} view nhưng đã quá 30 ngày: xem có theo mùa hoặc làm lại góc khác được không")
     undated = sum(not r["posted_at"] for r in reels)
     if undated:
         notes.append(f"{undated} reel không có ngày đăng nên không được tính")
@@ -74,6 +77,10 @@ def evaluate(product: Dict[str, Any], ads: List[Dict[str, Any]], reels: List[Dic
     else:
         saturation, room = "saturated", 0
         fails.append(f"Bão hoà: {sellers} tài khoản đang bán có video trên 100k view")
+
+    ever = len({r["account"] for r in reels if r["is_seller"] and r["plays"] >= SELLER_VIEWS and r["account"]})
+    if ever > (sellers or 0):
+        notes.append(f"{ever} tài khoản từng bán và đạt trên 100k view (mọi thời điểm)")
 
     # 4. Human judgement (20 points)
     viral, convert = product["viral"], product["convert"]

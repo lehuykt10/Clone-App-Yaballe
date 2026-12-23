@@ -9,7 +9,7 @@ Thử với dữ liệu giả: `python backend/samples/make_samples.py` rồi nh
 
 ## Quy trình mỗi ngày (khoảng 1 giờ)
 1. **Reels trước.** Tìm reels theo nỗi đau (`pet hair`, `muddy paws`), không theo tên sản phẩm.
-2. Đặt tên cho các video nhiều view ở mục "chưa rõ sản phẩm".
+2. Đặt tên cho video và quảng cáo ở các mục "chưa rõ sản phẩm".
 3. **Quảng cáo sau.** Tìm cùng từ khoá trên Trendtrack hoặc Ads Library để biết có ai trả tiền chạy lâu ngày không.
 4. Mở sản phẩm điểm cao, chấm Viral / Chuyển đổi, đếm đối thủ.
 5. Chỉ hỏi giá vốn và video thật cho sản phẩm còn trụ lại. Test 1–3 sản phẩm "Nên test".
@@ -30,5 +30,6 @@ Trọng số điểm là giả định ban đầu; chỉnh lại khi có số li
 ## Giới hạn
 - Instagram không cho biết người xem ở nước nào. Bộ lọc Mỹ chỉ chắc chắn với quảng cáo.
 - Ghép video với sản phẩm dựa vào caption, nên có thể sót hoặc nhầm. "Còn trống" cần xem lại bằng mắt trên TikTok và Facebook.
-- Quảng cáo chỉ thành sản phẩm khi link có dạng `/products/ten-san-pham` (Shopify).
+- Quảng cáo tự thành sản phẩm khi link có dạng `/products/ten-san-pham` (Shopify). Quảng cáo dẫn về trang phễu nằm ở mục "Quảng cáo chưa rõ sản phẩm" để bạn đặt tên.
+- Tìm Instagram theo từ khoá chủ yếu ra reel cũ. Nếu dưới 10 reel trong 30 ngày, phần mềm không kết luận "Còn trống" mà yêu cầu nhập tay.
 - API chính thức của Meta không trả về quảng cáo bán hàng chỉ chạy ở Mỹ, nên không dùng ở đây.

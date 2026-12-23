@@ -36,8 +36,8 @@ REEL_ALIASES: Dict[str, List[str]] = {
     "posted": ["timestamp", "postedAt", "publishedAt", "date", "createTimeISO", "takenAt"],
 }
 SELLER_RE = re.compile(
-    r"link in (my |our |the )?bio|shop (now|link|at)|order (now|yours|here)|\d+% off|free shipping|"
-    r"\bcomment ['\"“‘]?\w+['\"”’]? (for|to|and)|\bdm (us|me)\b|get yours|\.com\b", re.I)
+    r"link in (my |our |the )?bio|tap the link|shop (now|link|at)|shop:|order (now|yours|here)|\d+% off|free shipping|"
+    r"\bcomment (['\"“‘]?\w+['\"”’]? (for|to|and)|for (the )?link|['\"“‘]\w+)|\bdm (us|me)\b|get yours|\.com\b", re.I)
 BUY_RE = re.compile(
     r"\blink\b|where (can|do|did|to|you).{0,20}(buy|get|find)|need (this|one|it)|want (this|one)|"
     r"how much|take my money|\bprice\b", re.I)
@@ -145,6 +145,12 @@ def product_handle(url: Optional[str]) -> Optional[str]:
         return None
     name = re.sub(r"[-_]+", " ", unquote(m.group(1))).strip()
     return name if tokens(name) else None
+
+
+def landing_page(url: Optional[str]) -> str:
+    """Landing URL without tracking parameters, so ads for one funnel group together."""
+    parts = urlparse(url or "")
+    return f"{parts.netloc.lower()}{parts.path.rstrip('/')}"
 
 
 def normalize_ad(row: Dict[str, Any], source: str, now: datetime) -> Optional[Dict[str, Any]]:

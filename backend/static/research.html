@@ -50,7 +50,8 @@ ul{margin:4px 0;padding-left:20px}
 <p class="mute">Quảng cáo cần cột link trang bán (landing page) và tên page. Video cần cột link và view, nên có ngày đăng, tài khoản, caption.</p></form>
 </div>
 <section class="card"><div class="row" id="tabs"></div><div class="scroll"><table><thead><tr><th>Sản phẩm</th><th>Kết luận</th><th class="n">Điểm</th><th class="n">View cao nhất<br>30 ngày</th><th class="n">Ads chạy<br>lâu nhất</th><th class="n">Số page<br>chạy ads</th><th>Độ bão hoà</th><th>Lý do / việc cần làm</th></tr></thead><tbody id="list"></tbody></table></div></section>
-<section class="card" id="loose" hidden><h2>Video nhiều view chưa rõ sản phẩm</h2><p class="mute">Mở video, xem đang bán gì rồi đặt tên sản phẩm bằng tiếng Anh.</p><div class="scroll"><table><tbody id="loosebody"></tbody></table></div></section>
+<section class="card" id="looseads" hidden><h2>Quảng cáo chưa rõ sản phẩm</h2><p class="mute">Mở trang bán rồi đặt tên sản phẩm bằng tiếng Anh. Đặt trùng tên có sẵn sẽ gộp vào sản phẩm đó.</p><div class="scroll"><table><tbody id="looseadsbody"></tbody></table></div></section>
+<section class="card" id="loose" hidden><h2>Video nhiều view chưa rõ sản phẩm</h2><p class="mute">Video trong 30 ngày xếp trước. Mở video, xem đang bán gì rồi đặt tên. Đặt trùng tên có sẵn sẽ gộp.</p><div class="scroll"><table><tbody id="loosebody"></tbody></table></div></section>
 </main><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s),API='/api/research';
@@ -58,7 +59,7 @@ const V={test:'Nên test',watch:'Theo dõi',reject:'Loại'},S={untapped:'Còn t
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const link=(u,t)=>/^https?:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`:esc(t);
 const num=n=>n?new Intl.NumberFormat('vi-VN',{notation:'compact',maximumFractionDigits:1}).format(n):'–';
-let data={products:[],loose_reels:[]},tab='all';
+let data={products:[],loose_reels:[],loose_ads:[]},tab='all';
 function say(t,bad){$('#msg').textContent=t;$('#msg').className=bad?'bad':''}
 async function api(path,method='GET',body){
   let r,j;
@@ -68,7 +69,7 @@ async function api(path,method='GET',body){
 async function busy(btn,text,fn){btn.disabled=true;say(text);try{await fn()}catch(e){say(e.message,true)}finally{btn.disabled=false}}
 function summary(d){
   if(!d.saved)return[`Không đọc được dòng nào trong ${d.rows} dòng.`+(d.columns.length?` Các cột nhận được: ${d.columns.join(', ')}`:''),true];
-  return[`Đã lưu ${d.saved}/${d.rows} dòng, thêm ${d.new_products} sản phẩm mới.`+(d.unlinked?` ${d.unlinked} dòng chưa gắn được với sản phẩm.`:'')]}
+  return[`Đã lưu ${d.saved}/${d.rows} dòng, thêm ${d.new_products} sản phẩm mới.`+(d.unlinked?` ${d.unlinked} dòng chưa rõ sản phẩm, xem ở cuối trang.`:'')]}
 async function load(){data=await api('/products');draw()}
 function draw(){
   const P=data.products,c=k=>k=='all'?P.length:P.filter(p=>p.verdict==k).length;
@@ -76,7 +77,9 @@ function draw(){
   const L=P.filter(p=>tab=='all'||p.verdict==tab);
   $('#list').innerHTML=L.map(p=>{const w=p.fails.length?p.fails:p.missing;return`<tr><td><button class="name" data-id="${p.id}">${esc(p.name)}</button></td><td><span class="v ${p.verdict}">${V[p.verdict]}</span></td><td class="n">${p.score}</td><td class="n">${num(p.best_views)}</td><td class="n">${p.ad_days==null?'–':p.ad_days+' ngày'}</td><td class="n">${p.advertisers||'–'}</td><td>${S[p.saturation]}</td><td class="mute">${esc(w[0]||'Đủ điều kiện')}${w.length>1?` (+${w.length-1})`:''}</td></tr>`}).join('')||`<tr><td colspan="8" class="mute">${P.length?'Không có sản phẩm trong nhóm này.':'Chưa có sản phẩm. Tìm một từ khoá hoặc nhập file CSV ở trên.'}</td></tr>`;
   $('#loose').hidden=!data.loose_reels.length;
-  $('#loosebody').innerHTML=data.loose_reels.slice(0,30).map(r=>`<tr><td class="n">${num(r.plays)} view</td><td>${link(r.url,'@'+(r.account||'video'))}</td><td>${esc(r.caption.slice(0,140))}</td><td><button data-reel="${esc(r.id)}">Đặt tên</button></td></tr>`).join('')}
+  $('#loosebody').innerHTML=data.loose_reels.slice(0,30).map(r=>`<tr><td class="n">${num(r.plays)} view</td><td class="mute n">${r.posted_at?r.posted_at.slice(0,10):'không rõ ngày'}${r.recent?' (mới)':''}</td><td>${link(r.url,'@'+(r.account||'video'))}</td><td>${esc(r.caption.slice(0,140))}</td><td><button data-reel="${esc(r.id)}">Đặt tên</button></td></tr>`).join('');
+  $('#looseads').hidden=!data.loose_ads.length;
+  $('#looseadsbody').innerHTML=data.loose_ads.slice(0,30).map(a=>`<tr><td class="n">${a.days_running==null?'–':a.days_running+' ngày'}</td><td class="n">${a.count} ads</td><td>${link(a.url,a.page_name)}<br>${a.landing_url?link(a.landing_url,'trang bán'):''}</td><td>${esc((a.text||'').slice(0,140))}</td><td><button data-ad="${esc(a.ad_id)}">Đặt tên</button></td></tr>`).join('')}
 function research(p){const q=encodeURIComponent(p.keywords),h=encodeURIComponent(p.keywords.replace(/\W/g,''));return[
   ['Facebook Ads Library Mỹ',`https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&media_type=video&search_type=keyword_unordered&q=${q}`],
   ['Instagram',`https://www.instagram.com/explore/tags/${h}/`],['TikTok',`https://www.tiktok.com/search/video?q=${q}`],['Facebook video',`https://www.facebook.com/search/videos/?q=${q}`],
@@ -107,10 +110,10 @@ function open(id){const p=data.products.find(x=>x.id==id);if(!p)return;
   $('#sat').onclick=e=>{const t=e.target;t.disabled=true;t.textContent='Đang đếm, có thể mất vài phút…';err(async()=>{await api(`/products/${id}/saturation`,'POST');await load();open(id)}).finally(()=>{t.disabled=false;t.textContent='Đếm đối thủ tự động (Apify)'})};
   $('#del').onclick=()=>{if(confirm('Xoá sản phẩm này và quảng cáo của nó?'))err(async()=>{await api('/products/'+id,'DELETE');$('#dlg').close();await load()})};
   if(!$('#dlg').open)$('#dlg').showModal()}
-async function create(reel){const name=prompt('Tên sản phẩm bằng tiếng Anh, ví dụ: pet hair remover');if(!name)return;
-  try{const d=await api('/products','POST',{name,...(reel&&{reel_id:reel})});await load();open(d.id)}catch(e){say(e.message,true)}}
+async function create(reel,ad){const name=prompt('Tên sản phẩm bằng tiếng Anh, ví dụ: pet hair remover');if(!name)return;
+  try{const d=await api('/products','POST',{name,...(reel&&{reel_id:reel}),...(ad&&{ad_id:ad})});await load();open(d.id)}catch(e){say(e.message,true)}}
 document.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.tab){tab=d.tab;draw()}else if(d.id)open(+d.id);else if(d.reel)create(d.reel);else if('close'in d)$('#dlg').close();else if(t.id=='add')create()};
+  if(d.tab){tab=d.tab;draw()}else if(d.id)open(+d.id);else if(d.reel)create(d.reel);else if(d.ad)create(null,d.ad);else if('close'in d)$('#dlg').close();else if(t.id=='add')create()};
 $('#search').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));d.limit=+d.limit;
   busy(f.querySelector('.main'),'Đang tìm, có thể mất vài phút…',async()=>{const r=await api('/search','POST',d);await load();say(...(r.rows?summary(r):['Không có kết quả cho từ khoá này.']))})};
 $('#import').onsubmit=e=>{e.preventDefault();const f=e.target;

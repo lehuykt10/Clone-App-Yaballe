@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from main import app
 from research import sources, store
-from research.normalize import caption_matches, normalize_ad, product_handle, to_int, tokens
+from research.normalize import SELLER_RE, caption_matches, normalize_ad, product_handle, to_int, tokens
 
 NOW = datetime.now(timezone.utc)
 API = "/api/research"
@@ -117,9 +117,14 @@ def test_saturation_check_counts_only_big_sellers(client, monkeypatch):
     client.post(f"{API}/products", json={"name": "pet hair remover"})
     client.patch(f"{API}/products/1", json={"seller_accounts": 50})
 
+    small = [reel(1, 500_000), reel(2, 200_000, account="a1"), reel(3, 5_000), reel(4, 900_000, caption="pet hair remover fun")]
+
     async def fake(_c, _q, _l):
-        return [reel(1, 500_000), reel(2, 200_000, account="a1"), reel(3, 5_000), reel(4, 900_000, caption="pet hair remover fun")]
+        return small
     monkeypatch.setattr(sources, "apify_reels", fake)
+    r = client.post(f"{API}/products/1/saturation")
+    assert r.status_code == 409 and products(client)[0]["sellers"] == 50  # 4 reels prove nothing
+    small.extend(reel(i, 5_000) for i in range(10, 20))
     assert client.post(f"{API}/products/1/saturation").status_code == 200
     assert (products(client)[0]["sellers"], products(client)[0]["saturation"]) == (1, "untapped")
 
@@ -146,3 +151,21 @@ def test_apify_and_trendtrack_requests(monkeypatch):
     assert seen[0].url.params["maxTotalChargeUsd"] == "1.0" and "tok" not in str(seen[0].url)
     assert "country=US" in json.loads(seen[0].content)["startUrls"][0]["url"]
     assert json.loads(seen[-1].content)["adCountries"] == ["US"]
+
+
+@pytest.mark.parametrize("caption,want", [("If you like this, comment “111” below", True), ("Comment For Link", True),
+                                          ("Tap the link", True), ("comment what you think", False)])
+def test_seller_captions(caption, want):
+    assert bool(SELLER_RE.search(caption)) is want
+
+
+def test_funnel_ads_are_listed_named_and_remembered(client):
+    ad = lambda i: {"id": f"f{i}", "brand": "Uproot", "landing page": f"https://cc.u.com/main/phr?ad={i}", "days running": 60 + i}
+    store.ingest("ads", [ad(1), ad(2)], "csv")
+    group, = client.get(f"{API}/products").json()["data"]["loose_ads"]
+    assert (group["count"], group["days_running"]) == (2, 62)
+    for _ in range(2):  # naming twice must not duplicate the product
+        client.post(f"{API}/products", json={"name": "lint cleaner", "ad_id": group["ad_id"]})
+    store.ingest("ads", [ad(3)], "csv")
+    p, = products(client)
+    assert len(p["ads"]) == 3 and p["ad_days"] == 63
