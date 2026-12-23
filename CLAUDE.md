@@ -32,7 +32,7 @@ See SKILL.md → "Required Environment Variables" for all keys needed.
 Update this section as features are completed:
 
 ### ✅ Done
-- (nothing yet — starting fresh)
+- Winning product research (`backend/research/`, UI at http://localhost:8000). Guide: `backend/research/README.md`. Uses SQLite and one HTML page, not Supabase/Next.js yet. Tests: `cd backend && python -m pytest`
 
 ### 🚧 In Progress
 - Phase 1: Auth + Dashboard + eBay Connection
